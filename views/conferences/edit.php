@@ -15,10 +15,35 @@ $node = $conference->getNode();
     <?= MessageBox::warning(
         $_('Neue Passwörter – bitte jetzt notieren, sie werden nicht noch einmal angezeigt:'),
         [
-            sprintf($_('Teilnehmende: %s'), $new_passwords['attendee']),
-            sprintf($_('Moderierende: %s'), $new_passwords['moderator']),
+            sprintf(
+                $_('Teilnehmende: %s %s'),
+                '<code id="pw-attendee">' . htmlReady($new_passwords['attendee']) . '</code>',
+                '<button type="button" class="button" style="min-width: auto; padding: 2px 6px; margin-left: 6px;" onclick="copyStudipPassword(\'pw-attendee\', this)" title="' . $_('In die Zwischenablage kopieren') . '">'
+                . Icon::create('clipboard')->asImg(16)
+                . '</button>'
+            ),
+            sprintf(
+                $_('Moderierende: %s %s'),
+                '<code id="pw-moderator">' . htmlReady($new_passwords['moderator']) . '</code>',
+                '<button type="button" class="button" style="min-width: auto; padding: 2px 6px; margin-left: 6px;" onclick="copyStudipPassword(\'pw-moderator\', this)" title="' . $_('In die Zwischenablage kopieren') . '">'
+                . Icon::create('clipboard')->asImg(16)
+                . '</button>'
+            ),
         ]
     ) ?>
+
+    <script>
+    function copyStudipPassword(elementId, btn) {
+        const text = document.getElementById(elementId).innerText;
+        navigator.clipboard.writeText(text).then(function() {
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '✓ <?= $_('Kopiert') ?>';
+            setTimeout(function() {
+                btn.innerHTML = originalHtml;
+            }, 2000);
+        });
+    }
+    </script>
 <? endif ?>
 
 <section class="contentbox">
@@ -92,12 +117,13 @@ $node = $conference->getNode();
         </p>
         <label>
             <?= $_('Passwort für Teilnehmende') ?>
-            <input type="text" name="attendee_password" autocomplete="off" minlength="<?= Passwords::MIN_LENGTH ?>">
+            <input type="text" name="attendee_password" autocomplete="off" minlength="<?= Passwords::MIN_LENGTH ?>" style="font-family: monospace;">
         </label>
         <label>
             <?= $_('Passwort für Moderierende') ?>
-            <input type="text" name="moderator_password" autocomplete="off" minlength="<?= Passwords::MIN_LENGTH ?>">
+            <input type="text" name="moderator_password" autocomplete="off" minlength="<?= Passwords::MIN_LENGTH ?>" style="font-family: monospace;">
         </label>
+
         <label>
             <input type="checkbox" name="send_mail" value="1" checked>
             <?= $_('Neue Passwörter per E-Mail an die Buchenden senden') ?>
